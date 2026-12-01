@@ -187,4 +187,19 @@ public class ExpenseEndpointTests {
         mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, "FOOD", TEST_DESCRIPTION, TEST_DATE))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void listingExpensesShouldReturnCreatedExpense() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+
+        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].amount").value(TEST_AMOUNT.doubleValue()))
+                .andExpect(jsonPath("$[0].category").value(TEST_CATEGORY.name()))
+                .andExpect(jsonPath("$[0].description").value(TEST_DESCRIPTION))
+                .andExpect(jsonPath("$[0].expenseDate").value(TEST_DATE.toString()))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
 }

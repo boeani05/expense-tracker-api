@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class ExpenseService {
@@ -39,5 +41,17 @@ public class ExpenseService {
         Expense savedExpense = expenseRepository.save(expense);
 
         return new ExpenseResponse(savedExpense.getId(), savedExpense.getAmount(), savedExpense.getCategory(), savedExpense.getDescription(), savedExpense.getExpenseDate());
+    }
+
+    public List<ExpenseResponse> listExpenses() {
+        List<Expense> expenses = expenseRepository.findAll();
+
+        List<ExpenseResponse> expenseResponses = new ArrayList<>();
+
+        for (Expense expense : expenses) {
+            expenseResponses.add(new ExpenseResponse(expense.getId(), expense.getAmount(), expense.getCategory(), expense.getDescription(), expense.getExpenseDate()));
+        }
+
+        return expenseResponses;
     }
 }

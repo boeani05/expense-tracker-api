@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/expenses")
 public class ExpenseController {
@@ -20,7 +22,8 @@ public class ExpenseController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public void listExpenses() {
+    public List<ExpenseResponse> listExpenses() {
+        return expenseService.listExpenses();
     }
 
     @PostMapping
