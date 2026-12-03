@@ -1,6 +1,7 @@
 package com.boeani.expenseTrackerApi;
 
 import com.boeani.expenseTrackerApi.entities.Category;
+import com.jayway.jsonpath.JsonPath;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
@@ -55,16 +56,14 @@ public class ExpenseEndpointTests {
 
     @Test
     void callingAnyExpensesEndpointWithNoJwtShouldBeRejected() throws Exception {
-        mockMvc.perform(post("/expenses"))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/expenses")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void callingExpensesEndpointWithValidJwtShouldBeSuccessful() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt))
-                .andExpect(status().isOk());
+        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt)).andExpect(status().isOk());
     }
 
     @Test
@@ -73,8 +72,7 @@ public class ExpenseEndpointTests {
 
         String corruptedJwt = jwt.substring(0, jwt.length() - 1);
 
-        mockMvc.perform(ExpenseTestRequests.listExpenses(corruptedJwt))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(ExpenseTestRequests.listExpenses(corruptedJwt)).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -84,108 +82,86 @@ public class ExpenseEndpointTests {
         Date issuedAt = new Date(now.getTime() - 660_000L);
         Date expiration = new Date(now.getTime() - 60_000L);
 
-        String expiredJwt = Jwts.builder()
-                .subject(TEST_EMAIL)
-                .signWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)))
-                .issuedAt(issuedAt)
-                .expiration(expiration)
-                .compact();
+        String expiredJwt = Jwts.builder().subject(TEST_EMAIL).signWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8))).issuedAt(issuedAt).expiration(expiration).compact();
 
-        mockMvc.perform(ExpenseTestRequests.listExpenses(expiredJwt))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(ExpenseTestRequests.listExpenses(expiredJwt)).andExpect(status().isUnauthorized());
     }
 
     @Test
     void creatingExpenseResponseBodyShouldBeFilledCorrectly() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.amount").value(TEST_AMOUNT.doubleValue()))
-                .andExpect(jsonPath("$.category").value(TEST_CATEGORY.name()))
-                .andExpect(jsonPath("$.description").value(TEST_DESCRIPTION))
-                .andExpect(jsonPath("$.expenseDate").value(TEST_DATE.toString()));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE)).andExpect(status().isCreated()).andExpect(jsonPath("$.id").exists()).andExpect(jsonPath("$.amount").value(TEST_AMOUNT.doubleValue())).andExpect(jsonPath("$.category").value(TEST_CATEGORY.name())).andExpect(jsonPath("$.description").value(TEST_DESCRIPTION)).andExpect(jsonPath("$.expenseDate").value(TEST_DATE.toString()));
     }
 
     @Test
     void creatingExpenseWithNullAmountShouldBeRejected() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, null, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, null, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE)).andExpect(status().isBadRequest());
     }
 
     @Test
     void creatingExpenseWithNullCategoryShouldBeRejected() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, (Category) null, TEST_DESCRIPTION, TEST_DATE))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, (Category) null, TEST_DESCRIPTION, TEST_DATE)).andExpect(status().isBadRequest());
     }
 
     @Test
     void creatingExpenseWithNullDescriptionShouldBeRejected() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, null, TEST_DATE))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, null, TEST_DATE)).andExpect(status().isBadRequest());
     }
 
     @Test
     void creatingExpenseWithEmptyDescriptionShouldBeCreated() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, "", TEST_DATE))
-                .andExpect(status().isCreated());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, "", TEST_DATE)).andExpect(status().isCreated());
     }
 
     @Test
     void creatingExpenseWithNullExpenseDateShouldBeRejected() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, null))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, null)).andExpect(status().isBadRequest());
     }
 
     @Test
     void creatingExpenseWithZeroAmountShouldBeCreated() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, new BigDecimal("0.00"), TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE))
-                .andExpect(status().isCreated());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, new BigDecimal("0.00"), TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE)).andExpect(status().isCreated());
     }
 
     @Test
     void creatingExpenseWithNegativeAmountShouldBeRejected() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, new BigDecimal("-0.01"), TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, new BigDecimal("-0.01"), TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE)).andExpect(status().isBadRequest());
     }
 
     @Test
     void creatingExpenseTomorrowShouldBeRejected() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, LocalDate.now(clock).plusDays(1)))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, LocalDate.now(clock).plusDays(1))).andExpect(status().isBadRequest());
     }
 
     @Test
     void creatingExpenseTodayShouldBeCreated() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, LocalDate.now(clock)))
-                .andExpect(status().isCreated());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, LocalDate.now(clock))).andExpect(status().isCreated());
     }
 
     @Test
     void creatingExpenseWithNonexistentCategoryShouldBeRejected() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, "FOOD", TEST_DESCRIPTION, TEST_DATE))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, "FOOD", TEST_DESCRIPTION, TEST_DATE)).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -201,5 +177,64 @@ public class ExpenseEndpointTests {
                 .andExpect(jsonPath("$[0].description").value(TEST_DESCRIPTION))
                 .andExpect(jsonPath("$[0].expenseDate").value(TEST_DATE.toString()))
                 .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void listingOtherUserEmailExpensesShouldReturnNoExpenses() throws Exception {
+        String ownerJwt = AuthTestHelper.registerAndLogin(mockMvc);
+        String otherUserJwt = AuthTestHelper.registerAndLogin(mockMvc, OTHER_USER_EMAIL);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(ownerJwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+        mockMvc.perform(ExpenseTestRequests.listExpenses(otherUserJwt)).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void listingExpensesShouldReturnNewestFirst() throws Exception {
+        LocalDate yesterday = TEST_DATE.minusDays(1L);
+
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, yesterday));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+
+        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt))
+                .andExpect(jsonPath("$[0].expenseDate").value(TEST_DATE.toString()))
+                .andExpect(jsonPath("$[1].expenseDate").value(yesterday.toString()));
+    }
+
+    @Test
+    void deletingExpenseShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        Integer expenseId = createExpenseAndReturnId(jwt);
+
+        mockMvc.perform(ExpenseTestRequests.deleteExpense(jwt, expenseId.longValue()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void deletingOtherUsersExpenseShouldBeRejected() throws Exception {
+        String ownerJwt = AuthTestHelper.registerAndLogin(mockMvc);
+        String otherUserJwt = AuthTestHelper.registerAndLogin(mockMvc, OTHER_USER_EMAIL);
+
+        Integer expenseId = createExpenseAndReturnId(ownerJwt);
+
+        mockMvc.perform(ExpenseTestRequests.deleteExpense(otherUserJwt, expenseId.longValue()))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(ExpenseTestRequests.listExpenses(ownerJwt))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    private Integer createExpenseAndReturnId(String jwt) throws Exception {
+        String responseBody = mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        return JsonPath.read(responseBody, "$.id");
     }
 }

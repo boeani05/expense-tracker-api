@@ -8,8 +8,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 public final class ExpenseTestRequests {
 
@@ -28,6 +27,10 @@ public final class ExpenseTestRequests {
 
     public static MockHttpServletRequestBuilder createExpense(String jwt, BigDecimal amount, String category, String description, LocalDate expenseDate) {
         return withExpenseBody(withJwt(post(ENDPOINT), jwt), amount, category, description, expenseDate);
+    }
+
+    public static MockHttpServletRequestBuilder deleteExpense(String jwt, Long expenseId) {
+        return withJwt(delete(ENDPOINT + "/" + expenseId), jwt);
     }
 
     private static MockHttpServletRequestBuilder withJwt(MockHttpServletRequestBuilder requestBuilder, String jwt) {

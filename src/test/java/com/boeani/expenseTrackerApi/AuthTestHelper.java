@@ -12,9 +12,13 @@ public final class AuthTestHelper {
     }
 
     public static String registerAndLogin(MockMvc mockMvc) throws Exception {
-        mockMvc.perform(AuthTestRequests.register(TEST_EMAIL, TEST_PASSWORD));
+        return registerAndLogin(mockMvc, TEST_EMAIL);
+    }
 
-        String responseBody = mockMvc.perform(AuthTestRequests.login(TEST_EMAIL, TEST_PASSWORD))
+    public static String registerAndLogin(MockMvc mockMvc, String email) throws Exception {
+        mockMvc.perform(AuthTestRequests.register(email, TEST_PASSWORD));
+
+        String responseBody = mockMvc.perform(AuthTestRequests.login(email, TEST_PASSWORD))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();

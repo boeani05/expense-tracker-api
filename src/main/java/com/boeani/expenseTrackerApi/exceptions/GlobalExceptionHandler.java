@@ -22,4 +22,9 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     void handleExpenseDateInFuture() {
     }
+
+    @ExceptionHandler(value = ExpenseNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    void handleExpenseNotFound() {
+    }
 }

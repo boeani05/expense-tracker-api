@@ -7,6 +7,7 @@ import java.time.LocalDate;
 
 public final class TestData {
     public static final String TEST_EMAIL = "max@x.at";
+    public static final String OTHER_USER_EMAIL = "maria@y.at";
     public static final String TEST_PASSWORD = "12345678";
     public static final BigDecimal TEST_AMOUNT = new BigDecimal("100.00");
     public static final Category TEST_CATEGORY = Category.GROCERIES;

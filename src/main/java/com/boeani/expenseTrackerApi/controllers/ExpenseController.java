@@ -22,13 +22,19 @@ public class ExpenseController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<ExpenseResponse> listExpenses() {
-        return expenseService.listExpenses();
+    public List<ExpenseResponse> listExpenses(@AuthenticationPrincipal String email) {
+        return expenseService.listExpenses(email);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ExpenseResponse createExpense(@Valid @RequestBody CreateExpenseRequest expenseRequest, @AuthenticationPrincipal String email) {
         return expenseService.createExpense(expenseRequest, email);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteExpense(@PathVariable Long id, @AuthenticationPrincipal String email) {
+        expenseService.deleteExpense(id, email);
     }
 }
