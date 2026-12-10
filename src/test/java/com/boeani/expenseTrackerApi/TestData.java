@@ -16,6 +16,7 @@ public final class TestData {
     public static final String TEST_DESCRIPTION = "Test description";
     public static final String NEW_TEST_DESCRIPTION = "New Test description";
     public static final LocalDate TEST_DATE = LocalDate.of(2026, 10, 1);
+    public static final LocalDate NEW_TEST_DATE = LocalDate.of(2026, 9, 30);
     public static final Long NONEXISTENT_EXPENSE_ID = Long.MAX_VALUE;
 
     private TestData() {

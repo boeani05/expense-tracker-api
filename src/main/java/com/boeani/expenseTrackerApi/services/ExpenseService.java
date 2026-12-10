@@ -72,6 +72,10 @@ public class ExpenseService {
             expense.changeDescription(expenseRequest.description());
         }
 
+        if (expenseRequest.expenseDate() != null) {
+            expense.changeExpenseDate(expenseRequest.expenseDate());
+        }
+
         expenseRepository.save(expense);
 
         return toExpenseResponse(expense);

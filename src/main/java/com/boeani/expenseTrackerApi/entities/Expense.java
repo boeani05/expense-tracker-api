@@ -73,4 +73,8 @@ public class Expense {
     public LocalDate getExpenseDate() {
         return this.expenseDate;
     }
+
+    public void changeExpenseDate(LocalDate expenseDate) {
+        this.expenseDate = expenseDate;
+    }
 }
