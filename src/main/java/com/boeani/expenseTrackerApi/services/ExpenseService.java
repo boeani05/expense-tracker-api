@@ -32,9 +32,7 @@ public class ExpenseService {
     }
 
     public ExpenseResponse createExpense(CreateExpenseRequest expenseRequest, String email) {
-        if (expenseRequest.expenseDate().isAfter(LocalDate.now(clock))) {
-            throw new ExpenseDateInFutureException(EXPENSE_DATE_IN_FUTURE);
-        }
+        rejectFutureDate(expenseRequest.expenseDate());
 
         User user = fetchUser(email);
 
@@ -73,6 +71,8 @@ public class ExpenseService {
         }
 
         if (expenseRequest.expenseDate() != null) {
+            rejectFutureDate(expenseRequest.expenseDate());
+
             expense.changeExpenseDate(expenseRequest.expenseDate());
         }
 
@@ -91,5 +91,11 @@ public class ExpenseService {
 
     private Expense fetchOwnedExpense(Long id, String email) {
         return expenseRepository.findByIdAndUser(id, fetchUser(email)).orElseThrow(() -> new ExpenseNotFoundException(EXPENSE_NOT_FOUND));
+    }
+
+    private void rejectFutureDate(LocalDate expenseDate) {
+        if (expenseDate.isAfter(LocalDate.now(clock))) {
+            throw new ExpenseDateInFutureException(EXPENSE_DATE_IN_FUTURE);
+        }
     }
 }

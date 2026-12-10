@@ -280,10 +280,22 @@ public class ExpenseEndpointTests {
 
         Integer expenseId = createExpenseAndReturnId(jwt);
 
-        mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), new PatchExpenseRequest(TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, NEW_TEST_DATE)))
+        mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), new PatchExpenseRequest(null, null, null, NEW_TEST_DATE)))
                 .andExpect(status().isOk());
 
         expectFirstExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, NEW_TEST_DATE);
+    }
+
+    @Test
+    void patchingExpenseDateInFutureShouldBeRejected() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        Integer expenseId = createExpenseAndReturnId(jwt);
+
+        mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), new PatchExpenseRequest(null, null, null, TEST_DATE.plusDays(1))))
+                .andExpect(status().isBadRequest());
+
+        expectFirstExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE);
     }
 
     private Integer createExpenseAndReturnId(String jwt) throws Exception {
