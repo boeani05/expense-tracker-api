@@ -141,7 +141,7 @@ public class ExpenseEndpointTests {
     void creatingExpenseWithNegativeAmountShouldBeRejected() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, new BigDecimal("-0.01"), TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE)).andExpect(status().isBadRequest());
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, SMALLEST_NEGATIVE_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE)).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -309,6 +309,18 @@ public class ExpenseEndpointTests {
                 .andExpect(status().isNotFound());
 
         expectFirstExpense(ownerJwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE);
+    }
+
+    @Test
+    void patchingNegativeAmountShouldBeRejected() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        Integer expenseId = createExpenseAndReturnId(jwt);
+
+        mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), new PatchExpenseRequest(SMALLEST_NEGATIVE_AMOUNT, null, null, null)))
+                .andExpect(status().isBadRequest());
+
+        expectFirstExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE);
     }
 
     private Integer createExpenseAndReturnId(String jwt) throws Exception {

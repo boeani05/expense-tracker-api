@@ -11,6 +11,7 @@ public final class TestData {
     public static final String TEST_PASSWORD = "12345678";
     public static final BigDecimal TEST_AMOUNT = new BigDecimal("100.00");
     public static final BigDecimal NEW_TEST_AMOUNT = new BigDecimal("50.00");
+    public static final BigDecimal SMALLEST_NEGATIVE_AMOUNT = new BigDecimal("-0.01");
     public static final Category TEST_CATEGORY = Category.GROCERIES;
     public static final Category NEW_TEST_CATEGORY = Category.CLOTHING;
     public static final String TEST_DESCRIPTION = "Test description";
