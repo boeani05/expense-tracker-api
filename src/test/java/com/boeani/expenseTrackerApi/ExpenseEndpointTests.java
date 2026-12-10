@@ -247,11 +247,7 @@ public class ExpenseEndpointTests {
         mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), new PatchExpenseRequest(NEW_TEST_AMOUNT, null, null, null)))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt))
-                .andExpect(jsonPath("$[0].amount").value(NEW_TEST_AMOUNT.doubleValue()))
-                .andExpect(jsonPath("$[0].category").value(TEST_CATEGORY.name()))
-                .andExpect(jsonPath("$[0].description").value(TEST_DESCRIPTION))
-                .andExpect(jsonPath("$[0].expenseDate").value(TEST_DATE.toString()));
+        expectFirstExpense(jwt, NEW_TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE);
     }
 
     @Test
@@ -263,11 +259,7 @@ public class ExpenseEndpointTests {
         mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), new PatchExpenseRequest(null, NEW_TEST_CATEGORY, null, null)))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt))
-                .andExpect(jsonPath("$[0].amount").value(TEST_AMOUNT.doubleValue()))
-                .andExpect(jsonPath("$[0].category").value(NEW_TEST_CATEGORY.name()))
-                .andExpect(jsonPath("$[0].description").value(TEST_DESCRIPTION))
-                .andExpect(jsonPath("$[0].expenseDate").value(TEST_DATE.toString()));
+        expectFirstExpense(jwt, TEST_AMOUNT, NEW_TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE);
     }
 
     private Integer createExpenseAndReturnId(String jwt) throws Exception {
@@ -277,5 +269,13 @@ public class ExpenseEndpointTests {
                 .getContentAsString();
 
         return JsonPath.read(responseBody, "$.id");
+    }
+
+    private void expectFirstExpense(String jwt, BigDecimal amount, Category category, String description, LocalDate expenseDate) throws Exception {
+        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt))
+                .andExpect(jsonPath("$[0].amount").value(amount.doubleValue()))
+                .andExpect(jsonPath("$[0].category").value(category.name()))
+                .andExpect(jsonPath("$[0].description").value(description))
+                .andExpect(jsonPath("$[0].expenseDate").value(expenseDate.toString()));
     }
 }

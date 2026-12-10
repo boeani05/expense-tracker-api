@@ -52,13 +52,13 @@ public class ExpenseService {
     }
 
     public void deleteExpense(Long id, String email) {
-        Expense expense = expenseRepository.findByIdAndUser(id, fetchUser(email)).orElseThrow(() -> new ExpenseNotFoundException(EXPENSE_NOT_FOUND));
+        Expense expense = fetchOwnedExpense(id, email);
 
         expenseRepository.delete(expense);
     }
 
     public ExpenseResponse editExpense(PatchExpenseRequest expenseRequest, Long id, String email) {
-        Expense expense = expenseRepository.findByIdAndUser(id, fetchUser(email)).orElseThrow(() -> new ExpenseNotFoundException(EXPENSE_NOT_FOUND));
+        Expense expense = fetchOwnedExpense(id, email);
 
         if (expenseRequest.amount() != null) {
             expense.changeAmount(expenseRequest.amount());
@@ -79,5 +79,9 @@ public class ExpenseService {
 
     private User fetchUser(String email) {
         return userRepository.findByEmail(email).orElseThrow();
+    }
+
+    private Expense fetchOwnedExpense(Long id, String email) {
+        return expenseRepository.findByIdAndUser(id, fetchUser(email)).orElseThrow(() -> new ExpenseNotFoundException(EXPENSE_NOT_FOUND));
     }
 }
