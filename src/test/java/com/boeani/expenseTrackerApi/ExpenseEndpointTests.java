@@ -229,6 +229,28 @@ public class ExpenseEndpointTests {
                 .andExpect(jsonPath("$.length()").value(1));
     }
 
+    @Test
+    void deletingExpenseThatDoesntExistShouldBeRejected() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.deleteExpense(jwt, NONEXISTENT_EXPENSE_ID))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void patchingAmountShouldOnlyChangeAmount() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        Integer expenseId = createExpenseAndReturnId(jwt);
+
+        mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), NEW_TEST_AMOUNT))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.amount").value(NEW_TEST_AMOUNT))
+                .andExpect(jsonPath("$.category").value(TEST_CATEGORY.name()))
+                .andExpect(jsonPath("$.description").value(TEST_DESCRIPTION))
+                .andExpect(jsonPath("$.expenseDate").value(TEST_DATE.toString()));
+    }
+
     private Integer createExpenseAndReturnId(String jwt) throws Exception {
         String responseBody = mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE))
                 .andReturn()
