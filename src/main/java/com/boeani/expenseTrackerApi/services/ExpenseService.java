@@ -2,6 +2,7 @@ package com.boeani.expenseTrackerApi.services;
 
 import com.boeani.expenseTrackerApi.dtos.CreateExpenseRequest;
 import com.boeani.expenseTrackerApi.dtos.ExpenseResponse;
+import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
 import com.boeani.expenseTrackerApi.entities.Expense;
 import com.boeani.expenseTrackerApi.entities.User;
 import com.boeani.expenseTrackerApi.exceptions.ExpenseDateInFutureException;
@@ -54,6 +55,22 @@ public class ExpenseService {
         Expense expense = expenseRepository.findByIdAndUser(id, fetchUser(email)).orElseThrow(() -> new ExpenseNotFoundException(EXPENSE_NOT_FOUND));
 
         expenseRepository.delete(expense);
+    }
+
+    public ExpenseResponse editExpense(PatchExpenseRequest expenseRequest, Long id, String email) {
+        Expense expense = expenseRepository.findByIdAndUser(id, fetchUser(email)).orElseThrow(() -> new ExpenseNotFoundException(EXPENSE_NOT_FOUND));
+
+        if (expenseRequest.amount() != null) {
+            expense.changeAmount(expenseRequest.amount());
+        }
+
+        if (expenseRequest.category() != null) {
+            expense.changeCategory(expenseRequest.category());
+        }
+
+        expenseRepository.save(expense);
+
+        return toExpenseResponse(expense);
     }
 
     private ExpenseResponse toExpenseResponse(Expense expense) {

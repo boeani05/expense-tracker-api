@@ -1,5 +1,6 @@
 package com.boeani.expenseTrackerApi;
 
+import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
 import com.boeani.expenseTrackerApi.entities.Category;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -22,7 +23,7 @@ public final class ExpenseTestRequests {
     }
 
     public static MockHttpServletRequestBuilder createExpense(String jwt, BigDecimal amount, Category category, String description, LocalDate expenseDate) {
-        return createExpense(jwt, amount, category == null ? null : category.name(), description, expenseDate);
+        return createExpense(jwt, amount, nameOrNull(category), description, expenseDate);
     }
 
     public static MockHttpServletRequestBuilder createExpense(String jwt, BigDecimal amount, String category, String description, LocalDate expenseDate) {
@@ -31,6 +32,10 @@ public final class ExpenseTestRequests {
 
     public static MockHttpServletRequestBuilder deleteExpense(String jwt, Long expenseId) {
         return withJwt(delete(ENDPOINT + "/" + expenseId), jwt);
+    }
+
+    public static MockHttpServletRequestBuilder editExpense(String jwt, Long expenseId, PatchExpenseRequest expenseRequest) {
+        return withExpenseBody(withJwt(patch(ENDPOINT + "/" + expenseId), jwt), expenseRequest.amount(), nameOrNull(expenseRequest.category()   ), expenseRequest.description(), expenseRequest.expenseDate());
     }
 
     private static MockHttpServletRequestBuilder withJwt(MockHttpServletRequestBuilder requestBuilder, String jwt) {
@@ -55,5 +60,9 @@ public final class ExpenseTestRequests {
             return String.format("\"%s\"", parameter);
         }
         return "null";
+    }
+
+    private static String nameOrNull(Category category) {
+        return category == null ? null : category.name();
     }
 }

@@ -46,8 +46,16 @@ public class Expense {
         return this.amount;
     }
 
+    public void changeAmount(BigDecimal amount) {
+        this.amount = amount;
+    }
+
     public Category getCategory() {
         return this.category;
+    }
+
+    public void changeCategory(Category category) {
+        this.category = category;
     }
 
     public String getDescription() {

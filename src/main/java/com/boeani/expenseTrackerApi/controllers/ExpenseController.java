@@ -2,6 +2,7 @@ package com.boeani.expenseTrackerApi.controllers;
 
 import com.boeani.expenseTrackerApi.dtos.CreateExpenseRequest;
 import com.boeani.expenseTrackerApi.dtos.ExpenseResponse;
+import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
 import com.boeani.expenseTrackerApi.services.ExpenseService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -36,5 +37,11 @@ public class ExpenseController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteExpense(@PathVariable Long id, @AuthenticationPrincipal String email) {
         expenseService.deleteExpense(id, email);
+    }
+
+    @PatchMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public ExpenseResponse editExpense(@Valid @RequestBody PatchExpenseRequest expenseRequest, @PathVariable Long id, @AuthenticationPrincipal String email) {
+        return expenseService.editExpense(expenseRequest, id, email);
     }
 }

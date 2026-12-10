@@ -1,5 +1,6 @@
 package com.boeani.expenseTrackerApi;
 
+import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
 import com.boeani.expenseTrackerApi.entities.Category;
 import com.jayway.jsonpath.JsonPath;
 import io.jsonwebtoken.Jwts;
@@ -243,12 +244,30 @@ public class ExpenseEndpointTests {
 
         Integer expenseId = createExpenseAndReturnId(jwt);
 
-        mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), NEW_TEST_AMOUNT))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.amount").value(NEW_TEST_AMOUNT))
-                .andExpect(jsonPath("$.category").value(TEST_CATEGORY.name()))
-                .andExpect(jsonPath("$.description").value(TEST_DESCRIPTION))
-                .andExpect(jsonPath("$.expenseDate").value(TEST_DATE.toString()));
+        mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), new PatchExpenseRequest(NEW_TEST_AMOUNT, null, null, null)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt))
+                .andExpect(jsonPath("$[0].amount").value(NEW_TEST_AMOUNT.doubleValue()))
+                .andExpect(jsonPath("$[0].category").value(TEST_CATEGORY.name()))
+                .andExpect(jsonPath("$[0].description").value(TEST_DESCRIPTION))
+                .andExpect(jsonPath("$[0].expenseDate").value(TEST_DATE.toString()));
+    }
+
+    @Test
+    void patchingCategoryShouldOnlyChangeCategory() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        Integer expenseId = createExpenseAndReturnId(jwt);
+
+        mockMvc.perform(ExpenseTestRequests.editExpense(jwt, expenseId.longValue(), new PatchExpenseRequest(null, NEW_TEST_CATEGORY, null, null)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(ExpenseTestRequests.listExpenses(jwt))
+                .andExpect(jsonPath("$[0].amount").value(TEST_AMOUNT.doubleValue()))
+                .andExpect(jsonPath("$[0].category").value(NEW_TEST_CATEGORY.name()))
+                .andExpect(jsonPath("$[0].description").value(TEST_DESCRIPTION))
+                .andExpect(jsonPath("$[0].expenseDate").value(TEST_DATE.toString()));
     }
 
     private Integer createExpenseAndReturnId(String jwt) throws Exception {
