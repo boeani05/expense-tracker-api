@@ -68,6 +68,10 @@ public class ExpenseService {
             expense.changeCategory(expenseRequest.category());
         }
 
+        if (expenseRequest.description() != null) {
+            expense.changeDescription(expenseRequest.description());
+        }
+
         expenseRepository.save(expense);
 
         return toExpenseResponse(expense);

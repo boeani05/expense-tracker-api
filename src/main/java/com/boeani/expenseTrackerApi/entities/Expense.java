@@ -62,6 +62,10 @@ public class Expense {
         return this.description;
     }
 
+    public void changeDescription(String description) {
+        this.description = description;
+    }
+
     public User getUser() {
         return this.user;
     }
