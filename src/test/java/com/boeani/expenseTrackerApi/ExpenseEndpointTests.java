@@ -323,6 +323,14 @@ public class ExpenseEndpointTests {
         expectFirstExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE);
     }
 
+    @Test
+    void patchingExpenseThatDoesntExistShouldBeRejected() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.editExpense(jwt, NONEXISTENT_EXPENSE_ID, new PatchExpenseRequest(NEW_TEST_AMOUNT, null, null, null)))
+                .andExpect(status().isNotFound());
+    }
+
     private Integer createExpenseAndReturnId(String jwt) throws Exception {
         String responseBody = mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE))
                 .andReturn()
