@@ -331,6 +331,35 @@ public class ExpenseEndpointTests {
                 .andExpect(status().isNotFound());
     }
 
+    // TESTLISTE: Zeitfilter GET /expenses?timeFilter=...
+    //
+    // lastWeek             → nur die letzten 7 Tage
+    // lastMonth            → ...
+    // last3Months          → ...
+    // custom + begin + end → nur Ausgaben dazwischen
+    //
+    // Fehlerfälle → 400:
+    // - timeFilter unbekannt (z. B. "banana")
+    // - timeFilter leer
+    // - custom ohne begin oder ohne end
+    // - Datum ungültig (z. B. 2026-09-31)
+    // - end vor begin
+    //
+    // Kein Fehler:
+    // - end in der Zukunft → einfach nichts Zukünftiges dabei
+
+    @Test
+    void listingExpensesWithTimeFilterLastWeekShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SEVEN_DAYS)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(FOURTEEN_DAYS)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.LAST_WEEK))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
     private Integer createExpenseAndReturnId(String jwt) throws Exception {
         String responseBody = mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE))
                 .andReturn()
