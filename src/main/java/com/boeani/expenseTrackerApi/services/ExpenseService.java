@@ -3,6 +3,7 @@ package com.boeani.expenseTrackerApi.services;
 import com.boeani.expenseTrackerApi.dtos.CreateExpenseRequest;
 import com.boeani.expenseTrackerApi.dtos.ExpenseResponse;
 import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
+import com.boeani.expenseTrackerApi.dtos.TimeFilter;
 import com.boeani.expenseTrackerApi.entities.Expense;
 import com.boeani.expenseTrackerApi.entities.User;
 import com.boeani.expenseTrackerApi.exceptions.ExpenseDateInFutureException;
@@ -20,6 +21,7 @@ public class ExpenseService {
 
     private static final String EXPENSE_DATE_IN_FUTURE = "The entered expense date is in the future. Select a valid date!";
     private static final String EXPENSE_NOT_FOUND = "Expense not found";
+    private static final int LAST_WEEK_DURATION_IN_DAYS = 7;
 
     private final UserRepository userRepository;
     private final ExpenseRepository expenseRepository;
@@ -43,10 +45,22 @@ public class ExpenseService {
         return toExpenseResponse(savedExpense);
     }
 
-    public List<ExpenseResponse> listExpenses(String email) {
+    public List<ExpenseResponse> listExpenses(String email, TimeFilter timeFilter) {
         User user = fetchUser(email);
 
-        return expenseRepository.findByUserOrderByExpenseDateDesc(user).stream().map(this::toExpenseResponse).toList();
+        if (timeFilter == null) {
+            return expenseRepository.findByUserOrderByExpenseDateDesc(user).stream().map(this::toExpenseResponse).toList();
+        } else {
+            switch (timeFilter) {
+                case LAST_WEEK -> {
+                    return expenseRepository.findByUserAndExpenseDateGreaterThanEqualOrderByExpenseDateDesc(user, LocalDate.now(clock).minusDays(LAST_WEEK_DURATION_IN_DAYS)).stream().map((this::toExpenseResponse)).toList();
+                }
+
+                default -> {
+                    return null;
+                }
+            }
+        }
     }
 
     public void deleteExpense(Long id, String email) {

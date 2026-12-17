@@ -1,6 +1,7 @@
 package com.boeani.expenseTrackerApi;
 
 import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
+import com.boeani.expenseTrackerApi.dtos.TimeFilter;
 import com.boeani.expenseTrackerApi.entities.Category;
 import com.jayway.jsonpath.JsonPath;
 import io.jsonwebtoken.Jwts;

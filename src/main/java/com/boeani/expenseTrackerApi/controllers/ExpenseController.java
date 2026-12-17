@@ -3,6 +3,7 @@ package com.boeani.expenseTrackerApi.controllers;
 import com.boeani.expenseTrackerApi.dtos.CreateExpenseRequest;
 import com.boeani.expenseTrackerApi.dtos.ExpenseResponse;
 import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
+import com.boeani.expenseTrackerApi.dtos.TimeFilter;
 import com.boeani.expenseTrackerApi.services.ExpenseService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -23,12 +24,13 @@ public class ExpenseController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<ExpenseResponse> listExpenses(@AuthenticationPrincipal String email) {
-        return expenseService.listExpenses(email);
+    public List<ExpenseResponse> listExpenses(@AuthenticationPrincipal String email, @RequestParam(required = false) TimeFilter timeFilter) {
+        return expenseService.listExpenses(email, timeFilter);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+
     public ExpenseResponse createExpense(@Valid @RequestBody CreateExpenseRequest expenseRequest, @AuthenticationPrincipal String email) {
         return expenseService.createExpense(expenseRequest, email);
     }

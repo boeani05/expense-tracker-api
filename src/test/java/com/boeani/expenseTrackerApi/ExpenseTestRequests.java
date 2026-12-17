@@ -1,6 +1,7 @@
 package com.boeani.expenseTrackerApi;
 
 import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
+import com.boeani.expenseTrackerApi.dtos.TimeFilter;
 import com.boeani.expenseTrackerApi.entities.Category;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -36,6 +37,11 @@ public final class ExpenseTestRequests {
 
     public static MockHttpServletRequestBuilder editExpense(String jwt, Long expenseId, PatchExpenseRequest expenseRequest) {
         return withExpenseBody(withJwt(patch(ENDPOINT + "/" + expenseId), jwt), expenseRequest.amount(), nameOrNull(expenseRequest.category()   ), expenseRequest.description(), expenseRequest.expenseDate());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter) {
+        return withJwt(get(ENDPOINT), jwt)
+                .queryParam("timeFilter", timeFilter.name());
     }
 
     private static MockHttpServletRequestBuilder withJwt(MockHttpServletRequestBuilder requestBuilder, String jwt) {
