@@ -21,7 +21,9 @@ public class ExpenseService {
 
     private static final String EXPENSE_DATE_IN_FUTURE = "The entered expense date is in the future. Select a valid date!";
     private static final String EXPENSE_NOT_FOUND = "Expense not found";
+
     private static final int LAST_WEEK_DURATION_IN_DAYS = 7;
+    private static final int LAST_MONTH_DURATION_IN_DAYS = 30;
 
     private final UserRepository userRepository;
     private final ExpenseRepository expenseRepository;
@@ -53,9 +55,11 @@ public class ExpenseService {
         } else {
             switch (timeFilter) {
                 case LAST_WEEK -> {
-                    return expenseRepository.findByUserAndExpenseDateGreaterThanEqualOrderByExpenseDateDesc(user, LocalDate.now(clock).minusDays(LAST_WEEK_DURATION_IN_DAYS)).stream().map((this::toExpenseResponse)).toList();
+                    return fetchExpensesWithTimeFilter(user, LAST_WEEK_DURATION_IN_DAYS);
                 }
-
+                case LAST_MONTH -> {
+                    return fetchExpensesWithTimeFilter(user, LAST_MONTH_DURATION_IN_DAYS);
+                }
                 default -> {
                     return null;
                 }
@@ -105,6 +109,10 @@ public class ExpenseService {
 
     private Expense fetchOwnedExpense(Long id, String email) {
         return expenseRepository.findByIdAndUser(id, fetchUser(email)).orElseThrow(() -> new ExpenseNotFoundException(EXPENSE_NOT_FOUND));
+    }
+
+    private List<ExpenseResponse> fetchExpensesWithTimeFilter(User user, int days) {
+        return expenseRepository.findByUserAndExpenseDateGreaterThanEqualOrderByExpenseDateDesc(user, LocalDate.now(clock).minusDays(days)).stream().map((this::toExpenseResponse)).toList();
     }
 
     private void rejectFutureDate(LocalDate expenseDate) {

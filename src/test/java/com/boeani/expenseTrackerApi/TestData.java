@@ -22,6 +22,8 @@ public final class TestData {
 
     public static final int SEVEN_DAYS = 7;
     public static final int FOURTEEN_DAYS = 14;
+    public static final int THIRTY_DAYS = 30;
+    public static final int SIXTY_DAYS = 60;
 
     private TestData() {
     }

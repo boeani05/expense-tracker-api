@@ -333,8 +333,6 @@ public class ExpenseEndpointTests {
     }
 
     // TESTLISTE: Zeitfilter GET /expenses?timeFilter=...
-    //
-    // lastWeek             → nur die letzten 7 Tage
     // lastMonth            → ...
     // last3Months          → ...
     // custom + begin + end → nur Ausgaben dazwischen
@@ -357,6 +355,18 @@ public class ExpenseEndpointTests {
         mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(FOURTEEN_DAYS)));
 
         mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.LAST_WEEK))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void listingExpensesWithTimeFilterLastMonthShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(THIRTY_DAYS)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SIXTY_DAYS)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.LAST_MONTH))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
     }
