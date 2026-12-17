@@ -348,38 +348,17 @@ public class ExpenseEndpointTests {
 
     @Test
     void listingExpensesWithTimeFilterLastWeekShouldBeSuccessful() throws Exception {
-        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
-
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SEVEN_DAYS)));
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(FOURTEEN_DAYS)));
-
-        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.LAST_WEEK))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+        expectExpensesWithinPeriod(SEVEN_DAYS, FOURTEEN_DAYS, TimeFilter.LAST_WEEK);
     }
 
     @Test
     void listingExpensesWithTimeFilterLastMonthShouldBeSuccessful() throws Exception {
-        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
-
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(THIRTY_DAYS)));
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SIXTY_DAYS)));
-
-        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.LAST_MONTH))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+        expectExpensesWithinPeriod(THIRTY_DAYS, SIXTY_DAYS, TimeFilter.LAST_MONTH);
     }
 
     @Test
     void listingExpensesWithTimeFilterLastThreeMonthsShouldBeSuccessful() throws Exception {
-        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
-
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(NINETY_DAYS)));
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_HUNDRED_TWENTY_DAYS)));
-
-        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.LAST_THREE_MONTHS))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+        expectExpensesWithinPeriod(NINETY_DAYS, ONE_HUNDRED_TWENTY_DAYS, TimeFilter.LAST_THREE_MONTHS);
     }
 
     private Integer createExpenseAndReturnId(String jwt) throws Exception {
@@ -397,5 +376,16 @@ public class ExpenseEndpointTests {
                 .andExpect(jsonPath("$[0].category").value(category.name()))
                 .andExpect(jsonPath("$[0].description").value(description))
                 .andExpect(jsonPath("$[0].expenseDate").value(expenseDate.toString()));
+    }
+
+    private void expectExpensesWithinPeriod(int daysWithinRange, int daysOutOfRange, TimeFilter timeFilter) throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(daysWithinRange)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(daysOutOfRange)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, timeFilter))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
     }
 }
