@@ -24,6 +24,8 @@ public final class TestData {
     public static final int FOURTEEN_DAYS = 14;
     public static final int THIRTY_DAYS = 30;
     public static final int SIXTY_DAYS = 60;
+    public static final int NINETY_DAYS = 90;
+    public static final int ONE_HUNDRED_TWENTY_DAYS = 120;
 
     private TestData() {
     }

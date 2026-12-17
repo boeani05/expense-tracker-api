@@ -24,6 +24,7 @@ public class ExpenseService {
 
     private static final int LAST_WEEK_DURATION_IN_DAYS = 7;
     private static final int LAST_MONTH_DURATION_IN_DAYS = 30;
+    private static final int LAST_THREE_MONTHS_IN_DAYS = 90;
 
     private final UserRepository userRepository;
     private final ExpenseRepository expenseRepository;
@@ -59,6 +60,9 @@ public class ExpenseService {
                 }
                 case LAST_MONTH -> {
                     return fetchExpensesWithTimeFilter(user, LAST_MONTH_DURATION_IN_DAYS);
+                }
+                case LAST_THREE_MONTHS -> {
+                    return fetchExpensesWithTimeFilter(user, LAST_THREE_MONTHS_IN_DAYS);
                 }
                 default -> {
                     return null;
