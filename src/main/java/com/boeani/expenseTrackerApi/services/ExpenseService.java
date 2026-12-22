@@ -56,13 +56,13 @@ public class ExpenseService {
         } else {
             switch (timeFilter) {
                 case LAST_WEEK -> {
-                    return fetchExpensesWithTimeFilter(user, LAST_WEEK_DURATION_IN_DAYS);
+                    return fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_WEEK_DURATION_IN_DAYS));
                 }
                 case LAST_MONTH -> {
-                    return fetchExpensesWithTimeFilter(user, LAST_MONTH_DURATION_IN_DAYS);
+                    return fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_MONTH_DURATION_IN_DAYS));
                 }
                 case LAST_THREE_MONTHS -> {
-                    return fetchExpensesWithTimeFilter(user, LAST_THREE_MONTHS_IN_DAYS);
+                    return fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_THREE_MONTHS_IN_DAYS));
                 }
                 case CUSTOM -> {
                     return fetchExpensesWithTimeFilter(user, begin, end);
@@ -116,10 +116,6 @@ public class ExpenseService {
 
     private Expense fetchOwnedExpense(Long id, String email) {
         return expenseRepository.findByIdAndUser(id, fetchUser(email)).orElseThrow(() -> new ExpenseNotFoundException(EXPENSE_NOT_FOUND));
-    }
-
-    private List<ExpenseResponse> fetchExpensesWithTimeFilter(User user, int days) {
-        return expenseRepository.findByUserAndExpenseDateGreaterThanEqualOrderByExpenseDateDesc(user, LocalDate.now(clock).minusDays(days)).stream().map((this::toExpenseResponse)).toList();
     }
 
     private List<ExpenseResponse> fetchExpensesWithTimeFilter(User user, LocalDate begin, LocalDate end) {
