@@ -334,7 +334,6 @@ public class ExpenseEndpointTests {
 
     // TESTLISTE: Zeitfilter GET /expenses?timeFilter=...
     // Fehlerfälle → 400:
-    // - Datum ungültig (z. B. 2026-09-31)
     // - end vor begin
     //
     // Kein Fehler:
@@ -429,6 +428,14 @@ public class ExpenseEndpointTests {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
         mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.CUSTOM, INVALID_DATE, TEST_DATE.toString()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void listingExpensesWithCustomFilterEndBeforeBeginShouldBeRejected() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.CUSTOM, TEST_DATE, TEST_DATE.minusDays(SEVEN_DAYS)))
                 .andExpect(status().isBadRequest());
     }
 

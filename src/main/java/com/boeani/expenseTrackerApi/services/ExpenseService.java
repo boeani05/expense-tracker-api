@@ -8,6 +8,7 @@ import com.boeani.expenseTrackerApi.entities.Expense;
 import com.boeani.expenseTrackerApi.entities.User;
 import com.boeani.expenseTrackerApi.exceptions.ExpenseDateInFutureException;
 import com.boeani.expenseTrackerApi.exceptions.ExpenseNotFoundException;
+import com.boeani.expenseTrackerApi.exceptions.TimeNotInOrderException;
 import com.boeani.expenseTrackerApi.repositories.ExpenseRepository;
 import com.boeani.expenseTrackerApi.repositories.UserRepository;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ public class ExpenseService {
 
     private static final String EXPENSE_DATE_IN_FUTURE = "The entered expense date is in the future. Select a valid date!";
     private static final String EXPENSE_NOT_FOUND = "Expense not found";
+    private static final String TIME_NOT_IN_ORDER = "End date is before begin date!";
 
     private static final int LAST_WEEK_DURATION_IN_DAYS = 7;
     private static final int LAST_MONTH_DURATION_IN_DAYS = 30;
@@ -131,6 +133,8 @@ public class ExpenseService {
             return fetchExpensesWithTimeFilterNoEnd(user, begin);
         }
 
+        rejectTimeNotInOrder(begin, end);
+
         return expenseRepository.findByUserAndExpenseDateBetweenOrderByExpenseDateDesc(user, begin, end).stream().map(this::toExpenseResponse).toList();
     }
 
@@ -149,6 +153,12 @@ public class ExpenseService {
     private void rejectFutureDate(LocalDate expenseDate) {
         if (expenseDate.isAfter(LocalDate.now(clock))) {
             throw new ExpenseDateInFutureException(EXPENSE_DATE_IN_FUTURE);
+        }
+    }
+
+    private void rejectTimeNotInOrder(LocalDate begin, LocalDate end) {
+        if (end.isBefore(begin)) {
+            throw new TimeNotInOrderException(TIME_NOT_IN_ORDER);
         }
     }
 }
