@@ -333,7 +333,6 @@ public class ExpenseEndpointTests {
     }
 
     // TESTLISTE: Zeitfilter GET /expenses?timeFilter=...
-    // last3Months          → ...
     // custom + begin + end → nur Ausgaben dazwischen
     //
     // Fehlerfälle → 400:
@@ -359,6 +358,19 @@ public class ExpenseEndpointTests {
     @Test
     void listingExpensesWithTimeFilterLastThreeMonthsShouldBeSuccessful() throws Exception {
         expectExpensesWithinPeriod(NINETY_DAYS, ONE_HUNDRED_TWENTY_DAYS, TimeFilter.LAST_THREE_MONTHS);
+    }
+
+    @Test
+    void listingExpensesWithTimeFilterCustomShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_DAY)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SEVEN_DAYS)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.CUSTOM, TEST_DATE.minusDays(TWO_DAYS), TEST_DATE.minusDays(ONE_DAY)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
     }
 
     private Integer createExpenseAndReturnId(String jwt) throws Exception {

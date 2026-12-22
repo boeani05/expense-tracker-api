@@ -48,7 +48,7 @@ public class ExpenseService {
         return toExpenseResponse(savedExpense);
     }
 
-    public List<ExpenseResponse> listExpenses(String email, TimeFilter timeFilter) {
+    public List<ExpenseResponse> listExpenses(String email, TimeFilter timeFilter, LocalDate begin, LocalDate end) {
         User user = fetchUser(email);
 
         if (timeFilter == null) {
@@ -63,6 +63,9 @@ public class ExpenseService {
                 }
                 case LAST_THREE_MONTHS -> {
                     return fetchExpensesWithTimeFilter(user, LAST_THREE_MONTHS_IN_DAYS);
+                }
+                case CUSTOM -> {
+                    return fetchExpensesWithTimeFilter(user, begin, end);
                 }
                 default -> {
                     return null;
@@ -117,6 +120,10 @@ public class ExpenseService {
 
     private List<ExpenseResponse> fetchExpensesWithTimeFilter(User user, int days) {
         return expenseRepository.findByUserAndExpenseDateGreaterThanEqualOrderByExpenseDateDesc(user, LocalDate.now(clock).minusDays(days)).stream().map((this::toExpenseResponse)).toList();
+    }
+
+    private List<ExpenseResponse> fetchExpensesWithTimeFilter(User user, LocalDate begin, LocalDate end) {
+        return expenseRepository.findByUserAndExpenseDateBetweenOrderByExpenseDateDesc(user, begin, end).stream().map(this::toExpenseResponse).toList();
     }
 
     private void rejectFutureDate(LocalDate expenseDate) {

@@ -36,12 +36,18 @@ public final class ExpenseTestRequests {
     }
 
     public static MockHttpServletRequestBuilder editExpense(String jwt, Long expenseId, PatchExpenseRequest expenseRequest) {
-        return withExpenseBody(withJwt(patch(ENDPOINT + "/" + expenseId), jwt), expenseRequest.amount(), nameOrNull(expenseRequest.category()   ), expenseRequest.description(), expenseRequest.expenseDate());
+        return withExpenseBody(withJwt(patch(ENDPOINT + "/" + expenseId), jwt), expenseRequest.amount(), nameOrNull(expenseRequest.category()), expenseRequest.description(), expenseRequest.expenseDate());
     }
 
     public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter) {
         return withJwt(get(ENDPOINT), jwt)
                 .queryParam("timeFilter", timeFilter.name());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter, LocalDate begin, LocalDate end) {
+        return listExpensesWithTimeFilter(jwt, timeFilter)
+                .queryParam("begin", begin.toString())
+                .queryParam("end", end.toString());
     }
 
     private static MockHttpServletRequestBuilder withJwt(MockHttpServletRequestBuilder requestBuilder, String jwt) {

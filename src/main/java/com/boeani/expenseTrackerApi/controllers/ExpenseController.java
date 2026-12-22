@@ -6,10 +6,12 @@ import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
 import com.boeani.expenseTrackerApi.dtos.TimeFilter;
 import com.boeani.expenseTrackerApi.services.ExpenseService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -24,8 +26,8 @@ public class ExpenseController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<ExpenseResponse> listExpenses(@AuthenticationPrincipal String email, @RequestParam(required = false) TimeFilter timeFilter) {
-        return expenseService.listExpenses(email, timeFilter);
+    public List<ExpenseResponse> listExpenses(@AuthenticationPrincipal String email, @RequestParam(required = false) TimeFilter timeFilter, @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate begin, @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate end) {
+        return expenseService.listExpenses(email, timeFilter, begin, end);
     }
 
     @PostMapping
