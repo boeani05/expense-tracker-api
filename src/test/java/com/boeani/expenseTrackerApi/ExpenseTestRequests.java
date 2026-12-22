@@ -44,9 +44,13 @@ public final class ExpenseTestRequests {
     }
 
     public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter, LocalDate begin, LocalDate end) {
+        return listExpensesWithTimeFilter(jwt, timeFilter, begin.toString(), end.toString());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter, String begin, String end) {
         return listExpensesWithTimeFilter(jwt, timeFilter.name())
-                .queryParam("begin", begin.toString())
-                .queryParam("end", end.toString());
+                .queryParam("begin", begin)
+                .queryParam("end", end);
     }
 
     public static MockHttpServletRequestBuilder listExpensesWithTimeFilterNoBegin(String jwt, TimeFilter timeFilter, LocalDate end) {

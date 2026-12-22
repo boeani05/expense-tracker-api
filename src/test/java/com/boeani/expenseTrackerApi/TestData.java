@@ -29,6 +29,8 @@ public final class TestData {
     public static final int NINETY_DAYS = 90;
     public static final int ONE_HUNDRED_TWENTY_DAYS = 120;
 
+    public static final String INVALID_DATE = "2026-09-31";
+
     private TestData() {
     }
 }
