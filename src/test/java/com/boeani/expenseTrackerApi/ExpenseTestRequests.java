@@ -40,14 +40,18 @@ public final class ExpenseTestRequests {
     }
 
     public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter) {
-        return withJwt(get(ENDPOINT), jwt)
-                .queryParam("timeFilter", timeFilter.name());
+        return listExpensesWithTimeFilter(jwt, timeFilter.name());
     }
 
     public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter, LocalDate begin, LocalDate end) {
-        return listExpensesWithTimeFilter(jwt, timeFilter)
+        return listExpensesWithTimeFilter(jwt, timeFilter.name())
                 .queryParam("begin", begin.toString())
                 .queryParam("end", end.toString());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, String timeFilter) {
+        return withJwt(get(ENDPOINT), jwt)
+                .queryParam("timeFilter", timeFilter);
     }
 
     private static MockHttpServletRequestBuilder withJwt(MockHttpServletRequestBuilder requestBuilder, String jwt) {

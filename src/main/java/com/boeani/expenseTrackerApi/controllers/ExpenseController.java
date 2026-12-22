@@ -26,7 +26,10 @@ public class ExpenseController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<ExpenseResponse> listExpenses(@AuthenticationPrincipal String email, @RequestParam(required = false) TimeFilter timeFilter, @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate begin, @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate end) {
+    public List<ExpenseResponse> listExpenses(@AuthenticationPrincipal String email,
+                                              @RequestParam(required = false) TimeFilter timeFilter,
+                                              @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate begin,
+                                              @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate end) {
         return expenseService.listExpenses(email, timeFilter, begin, end);
     }
 
