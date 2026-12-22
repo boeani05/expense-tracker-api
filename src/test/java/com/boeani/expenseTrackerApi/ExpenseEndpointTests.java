@@ -334,7 +334,6 @@ public class ExpenseEndpointTests {
 
     // TESTLISTE: Zeitfilter GET /expenses?timeFilter=...
     // Fehlerfälle → 400:
-    // - timeFilter unbekannt (z. B. "banana")
     // - timeFilter leer
     // - custom ohne begin oder ohne end
     // - Datum ungültig (z. B. 2026-09-31)
@@ -367,6 +366,17 @@ public class ExpenseEndpointTests {
         mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
 
         mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.CUSTOM, TEST_DATE.minusDays(TWO_DAYS), TEST_DATE.minusDays(ONE_DAY)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void listingExpenseWithEmptyTimeFilterShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, ""))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
     }
