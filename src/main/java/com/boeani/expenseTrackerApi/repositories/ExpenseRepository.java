@@ -16,5 +16,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     List<Expense> findByUserAndExpenseDateBetweenOrderByExpenseDateDesc(User user, LocalDate begin, LocalDate end);
 
+    List<Expense> findByUserAndExpenseDateLessThanEqualOrderByExpenseDateDesc(User user, LocalDate end);
+
     Optional<Expense> findByIdAndUser(Long id, User user);
 }

@@ -49,9 +49,17 @@ public final class ExpenseTestRequests {
                 .queryParam("end", end.toString());
     }
 
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilterNoBegin(String jwt, TimeFilter timeFilter, LocalDate end) {
+        return listExpensesWithTimeFilter(jwt, timeFilter.name())
+                .queryParam("end", end.toString());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilterNoEnd(String jwt, TimeFilter timeFilter, LocalDate begin) {
+        return listExpensesWithTimeFilter(jwt, timeFilter.name())
+                .queryParam("begin", begin.toString());
+    }
+
     public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, String timeFilter) {
-
-
         return withJwt(get(ENDPOINT), jwt)
                 .queryParam("timeFilter", timeFilter);
     }

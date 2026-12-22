@@ -334,7 +334,6 @@ public class ExpenseEndpointTests {
 
     // TESTLISTE: Zeitfilter GET /expenses?timeFilter=...
     // Fehlerfälle → 400:
-    // - timeFilter leer
     // - custom ohne begin oder ohne end
     // - Datum ungültig (z. B. 2026-09-31)
     // - end vor begin
@@ -375,8 +374,33 @@ public class ExpenseEndpointTests {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
         mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_HUNDRED_TWENTY_DAYS)));
 
         mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, ""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void listingExpenseWithCustomTimeFilterNoBeginShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SEVEN_DAYS)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilterNoBegin(jwt, TimeFilter.CUSTOM, TEST_DATE.minusDays(SEVEN_DAYS)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void listingExpenseWithCustomTimeFilterNoEndShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SEVEN_DAYS)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_HUNDRED_TWENTY_DAYS)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilterNoEnd(jwt, TimeFilter.CUSTOM, TEST_DATE.minusDays(SEVEN_DAYS)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
     }

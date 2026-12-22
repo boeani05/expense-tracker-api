@@ -123,7 +123,23 @@ public class ExpenseService {
     }
 
     private List<ExpenseResponse> fetchExpensesWithTimeFilter(User user, LocalDate begin, LocalDate end) {
+        if (begin == null) {
+            return fetchExpensesWithTimeFilterNoBegin(user, end);
+        }
+
+        if (end == null) {
+            return fetchExpensesWithTimeFilterNoEnd(user, begin);
+        }
+
         return expenseRepository.findByUserAndExpenseDateBetweenOrderByExpenseDateDesc(user, begin, end).stream().map(this::toExpenseResponse).toList();
+    }
+
+    private List<ExpenseResponse> fetchExpensesWithTimeFilterNoBegin(User user, LocalDate end) {
+        return expenseRepository.findByUserAndExpenseDateLessThanEqualOrderByExpenseDateDesc(user, end).stream().map(this::toExpenseResponse).toList();
+    }
+
+    private List<ExpenseResponse> fetchExpensesWithTimeFilterNoEnd(User user, LocalDate begin) {
+        return expenseRepository.findByUserAndExpenseDateGreaterThanEqualOrderByExpenseDateDesc(user, begin).stream().map(this::toExpenseResponse).toList();
     }
 
     private void rejectFutureDate(LocalDate expenseDate) {
