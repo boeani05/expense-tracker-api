@@ -332,13 +332,6 @@ public class ExpenseEndpointTests {
                 .andExpect(status().isNotFound());
     }
 
-    // TESTLISTE: Zeitfilter GET /expenses?timeFilter=...
-    // Fehlerfälle → 400:
-    // - end vor begin
-    //
-    // Kein Fehler:
-    // - end in der Zukunft → einfach nichts Zukünftiges dabei
-
     @Test
     void listingExpensesWithTimeFilterLastWeekShouldBeSuccessful() throws Exception {
         expectExpensesWithinPeriod(SEVEN_DAYS, FOURTEEN_DAYS, TimeFilter.LAST_WEEK);
@@ -411,6 +404,18 @@ public class ExpenseEndpointTests {
         mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_HUNDRED_TWENTY_DAYS)));
 
         mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.CUSTOM))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void listingExpenseWithCustomFilterEndInFutureShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_HUNDRED_TWENTY_DAYS)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilterNoBegin(jwt, TimeFilter.CUSTOM, TEST_DATE.plusDays(ONE_DAY)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
     }
