@@ -20,8 +20,16 @@ public final class TestData {
     public static final LocalDate NEW_TEST_DATE = LocalDate.of(2026, 9, 30);
     public static final Long NONEXISTENT_EXPENSE_ID = Long.MAX_VALUE;
 
+    public static final int ONE_DAY = 1;
+    public static final int TWO_DAYS = 2;
     public static final int SEVEN_DAYS = 7;
     public static final int FOURTEEN_DAYS = 14;
+    public static final int THIRTY_DAYS = 30;
+    public static final int SIXTY_DAYS = 60;
+    public static final int NINETY_DAYS = 90;
+    public static final int ONE_HUNDRED_TWENTY_DAYS = 120;
+
+    public static final String INVALID_DATE = "2026-09-31";
 
     private TestData() {
     }

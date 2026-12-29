@@ -23,6 +23,11 @@ public class GlobalExceptionHandler {
     void handleExpenseDateInFuture() {
     }
 
+    @ExceptionHandler(value = TimeNotInOrderException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    void handleTimeNotInOrder() {
+    }
+
     @ExceptionHandler(value = ExpenseNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     void handleExpenseNotFound() {

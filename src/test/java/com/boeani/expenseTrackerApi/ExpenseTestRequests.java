@@ -1,6 +1,7 @@
 package com.boeani.expenseTrackerApi;
 
 import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
+import com.boeani.expenseTrackerApi.dtos.TimeFilter;
 import com.boeani.expenseTrackerApi.entities.Category;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -35,7 +36,36 @@ public final class ExpenseTestRequests {
     }
 
     public static MockHttpServletRequestBuilder editExpense(String jwt, Long expenseId, PatchExpenseRequest expenseRequest) {
-        return withExpenseBody(withJwt(patch(ENDPOINT + "/" + expenseId), jwt), expenseRequest.amount(), nameOrNull(expenseRequest.category()   ), expenseRequest.description(), expenseRequest.expenseDate());
+        return withExpenseBody(withJwt(patch(ENDPOINT + "/" + expenseId), jwt), expenseRequest.amount(), nameOrNull(expenseRequest.category()), expenseRequest.description(), expenseRequest.expenseDate());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter) {
+        return listExpensesWithTimeFilter(jwt, timeFilter.name());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter, LocalDate begin, LocalDate end) {
+        return listExpensesWithTimeFilter(jwt, timeFilter, begin.toString(), end.toString());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, TimeFilter timeFilter, String begin, String end) {
+        return listExpensesWithTimeFilter(jwt, timeFilter.name())
+                .queryParam("begin", begin)
+                .queryParam("end", end);
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilterNoBegin(String jwt, TimeFilter timeFilter, LocalDate end) {
+        return listExpensesWithTimeFilter(jwt, timeFilter.name())
+                .queryParam("end", end.toString());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilterNoEnd(String jwt, TimeFilter timeFilter, LocalDate begin) {
+        return listExpensesWithTimeFilter(jwt, timeFilter.name())
+                .queryParam("begin", begin.toString());
+    }
+
+    public static MockHttpServletRequestBuilder listExpensesWithTimeFilter(String jwt, String timeFilter) {
+        return withJwt(get(ENDPOINT), jwt)
+                .queryParam("timeFilter", timeFilter);
     }
 
     private static MockHttpServletRequestBuilder withJwt(MockHttpServletRequestBuilder requestBuilder, String jwt) {

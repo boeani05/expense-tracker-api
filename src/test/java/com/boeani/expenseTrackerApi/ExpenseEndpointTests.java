@@ -1,6 +1,7 @@
 package com.boeani.expenseTrackerApi;
 
 import com.boeani.expenseTrackerApi.dtos.PatchExpenseRequest;
+import com.boeani.expenseTrackerApi.dtos.TimeFilter;
 import com.boeani.expenseTrackerApi.entities.Category;
 import com.jayway.jsonpath.JsonPath;
 import io.jsonwebtoken.Jwts;
@@ -331,33 +332,116 @@ public class ExpenseEndpointTests {
                 .andExpect(status().isNotFound());
     }
 
-    // TESTLISTE: Zeitfilter GET /expenses?timeFilter=...
-    //
-    // lastWeek             → nur die letzten 7 Tage
-    // lastMonth            → ...
-    // last3Months          → ...
-    // custom + begin + end → nur Ausgaben dazwischen
-    //
-    // Fehlerfälle → 400:
-    // - timeFilter unbekannt (z. B. "banana")
-    // - timeFilter leer
-    // - custom ohne begin oder ohne end
-    // - Datum ungültig (z. B. 2026-09-31)
-    // - end vor begin
-    //
-    // Kein Fehler:
-    // - end in der Zukunft → einfach nichts Zukünftiges dabei
-
     @Test
     void listingExpensesWithTimeFilterLastWeekShouldBeSuccessful() throws Exception {
+        expectExpensesWithinPeriod(SEVEN_DAYS, FOURTEEN_DAYS, TimeFilter.LAST_WEEK);
+    }
+
+    @Test
+    void listingExpensesWithTimeFilterLastMonthShouldBeSuccessful() throws Exception {
+        expectExpensesWithinPeriod(THIRTY_DAYS, SIXTY_DAYS, TimeFilter.LAST_MONTH);
+    }
+
+    @Test
+    void listingExpensesWithTimeFilterLastThreeMonthsShouldBeSuccessful() throws Exception {
+        expectExpensesWithinPeriod(NINETY_DAYS, ONE_HUNDRED_TWENTY_DAYS, TimeFilter.LAST_THREE_MONTHS);
+    }
+
+    @Test
+    void listingExpensesWithTimeFilterCustomShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_DAY)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SEVEN_DAYS)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.CUSTOM, TEST_DATE.minusDays(TWO_DAYS), TEST_DATE.minusDays(ONE_DAY)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void listingExpenseWithEmptyTimeFilterShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_HUNDRED_TWENTY_DAYS)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, ""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void listingExpenseWithCustomTimeFilterNoBeginShouldBeSuccessful() throws Exception {
         String jwt = AuthTestHelper.registerAndLogin(mockMvc);
 
         mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SEVEN_DAYS)));
-        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(FOURTEEN_DAYS)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
 
-        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.LAST_WEEK))
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilterNoBegin(jwt, TimeFilter.CUSTOM, TEST_DATE.minusDays(SEVEN_DAYS)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void listingExpenseWithCustomTimeFilterNoEndShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(SEVEN_DAYS)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_HUNDRED_TWENTY_DAYS)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilterNoEnd(jwt, TimeFilter.CUSTOM, TEST_DATE.minusDays(SEVEN_DAYS)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void listingExpenseWithCustomFilterNoBeginNoEndShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_HUNDRED_TWENTY_DAYS)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.CUSTOM))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void listingExpenseWithCustomFilterEndInFutureShouldBeSuccessful() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(ONE_HUNDRED_TWENTY_DAYS)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilterNoBegin(jwt, TimeFilter.CUSTOM, TEST_DATE.plusDays(ONE_DAY)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void listingExpensesWithUnknownTimeFilterShouldBeRejected() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, "banana"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void listingExpensesWithCustomFilterInvalidDateShouldBeRejected() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.CUSTOM, INVALID_DATE, TEST_DATE.toString()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void listingExpensesWithCustomFilterEndBeforeBeginShouldBeRejected() throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, TimeFilter.CUSTOM, TEST_DATE, TEST_DATE.minusDays(SEVEN_DAYS)))
+                .andExpect(status().isBadRequest());
     }
 
     private Integer createExpenseAndReturnId(String jwt) throws Exception {
@@ -375,5 +459,16 @@ public class ExpenseEndpointTests {
                 .andExpect(jsonPath("$[0].category").value(category.name()))
                 .andExpect(jsonPath("$[0].description").value(description))
                 .andExpect(jsonPath("$[0].expenseDate").value(expenseDate.toString()));
+    }
+
+    private void expectExpensesWithinPeriod(int daysWithinRange, int daysOutOfRange, TimeFilter timeFilter) throws Exception {
+        String jwt = AuthTestHelper.registerAndLogin(mockMvc);
+
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(daysWithinRange)));
+        mockMvc.perform(ExpenseTestRequests.createExpense(jwt, TEST_AMOUNT, TEST_CATEGORY, TEST_DESCRIPTION, TEST_DATE.minusDays(daysOutOfRange)));
+
+        mockMvc.perform(ExpenseTestRequests.listExpensesWithTimeFilter(jwt, timeFilter))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
     }
 }
