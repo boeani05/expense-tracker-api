@@ -55,22 +55,17 @@ public class ExpenseService {
 
         if (timeFilter == null) {
             return fetchAllExpenses(user);
-        } else {
-            return switch (timeFilter) {
-                case LAST_WEEK -> {
-                    fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_WEEK_DURATION_IN_DAYS));
-                }
-                case LAST_MONTH -> {
-                    fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_MONTH_DURATION_IN_DAYS));
-                }
-                case LAST_THREE_MONTHS -> {
-                    fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_THREE_MONTHS_IN_DAYS));
-                }
-                case CUSTOM -> {
-                        fetchExpensesWithTimeFilter(user, begin, end);
-                }
-            }
         }
+
+        return switch (timeFilter) {
+            case LAST_WEEK ->
+                    fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_WEEK_DURATION_IN_DAYS));
+            case LAST_MONTH ->
+                    fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_MONTH_DURATION_IN_DAYS));
+            case LAST_THREE_MONTHS ->
+                    fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_THREE_MONTHS_IN_DAYS));
+            case CUSTOM -> fetchExpensesWithTimeFilter(user, begin, end);
+        };
     }
 
     public void deleteExpense(Long id, String email) {
