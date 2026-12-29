@@ -56,21 +56,18 @@ public class ExpenseService {
         if (timeFilter == null) {
             return fetchAllExpenses(user);
         } else {
-            switch (timeFilter) {
+            return switch (timeFilter) {
                 case LAST_WEEK -> {
-                    return fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_WEEK_DURATION_IN_DAYS));
+                    fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_WEEK_DURATION_IN_DAYS));
                 }
                 case LAST_MONTH -> {
-                    return fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_MONTH_DURATION_IN_DAYS));
+                    fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_MONTH_DURATION_IN_DAYS));
                 }
                 case LAST_THREE_MONTHS -> {
-                    return fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_THREE_MONTHS_IN_DAYS));
+                    fetchExpensesWithTimeFilterNoEnd(user, LocalDate.now(clock).minusDays(LAST_THREE_MONTHS_IN_DAYS));
                 }
                 case CUSTOM -> {
-                    return fetchExpensesWithTimeFilter(user, begin, end);
-                }
-                default -> {
-                    return null;
+                        fetchExpensesWithTimeFilter(user, begin, end);
                 }
             }
         }
