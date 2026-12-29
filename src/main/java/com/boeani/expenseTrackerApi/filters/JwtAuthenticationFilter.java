@@ -17,7 +17,7 @@ import java.util.List;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final static String BEARER = "Bearer ";
+    private static final String BEARER = "Bearer ";
 
     private final JwtService jwtService;
 

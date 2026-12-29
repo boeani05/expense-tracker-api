@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class LoginService {
 
-    private final static String INVALID_CREDENTIALS = "Invalid credentials";
+    private static final String INVALID_CREDENTIALS = "Invalid credentials";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
